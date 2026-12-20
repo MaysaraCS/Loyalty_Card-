@@ -1,0 +1,8 @@
+.env
+*.db
+service-account.json
+secrets/*
+!secrets/.gitkeep
+__pycache__/
+.pytest_cache/
+.venv/
