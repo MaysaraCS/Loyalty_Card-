@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Wallet (demo){% endblock %}
+{% block body %}
+<div class="wallet-shell">
+  <div class="banner">Demo wallet. In production this is the real Google Wallet card.<br>It refreshes by itself every 2 seconds.</div>
+  <div class="wallet-card">
+    <div style="opacity:.8">{{ r.name }} Rewards</div>
+    <div class="big" id="bal">{{ c.stamps }}/{{ c.goal }}</div>
+    <div class="stamps" id="dots">
+      {% for i in range(c.goal) %}<div class="dot {{ 'on' if i < c.stamps }}">&#10003;</div>{% endfor %}
+    </div>
+    <div id="rew">{% if c.rewards %}{{ c.rewards }} {{ c.reward_name }} ready{% else %}&nbsp;{% endif %}</div>
+    <div class="qr"><img src="/r/{{ r.slug }}/qr.png" alt="" width="0" height="0" style="display:none">
+      <div style="color:#111;font-family:monospace;font-size:.8rem;word-break:break-all">{{ c.serial }}</div>
+      <div style="color:#6b7280;font-size:.75rem;margin-top:4px">{{ c.phone }}</div></div>
+  </div>
+</div>
+<script>
+const url = "/api/card/{{ c.serial }}/state?t={{ t }}";
+async function tick() {
+  try {
+    const s = await (await fetch(url)).json();
+    document.getElementById("bal").textContent = s.stamps + "/" + s.goal;
+    document.querySelectorAll("#dots .dot").forEach((d, i) => d.classList.toggle("on", i < s.stamps));
+    document.getElementById("rew").innerHTML = s.rewards ? (s.rewards + " " + s.reward_name + " ready") : "&nbsp;";
+  } catch (e) {}
+}
+setInterval(tick, 2000);
+</script>
+{% endblock %}

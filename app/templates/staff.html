@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Staff{% endblock %}
+{% block content %}
+<div class="hero"><h1>{{ r.name }}</h1><div>Cashier: {{ staff.name }}</div></div>
+<form onsubmit="event.preventDefault(); search();">
+  <label for="q">Customer phone or card code</label>
+  <input id="q" type="search" inputmode="tel" placeholder="01XXXXXXXXX" autofocus>
+  <div style="height:10px"></div>
+  <button type="submit">Find customer</button>
+</form>
+<div id="msg"></div>
+<div id="results" style="margin-top:12px"></div>
+<form method="post" action="/staff/{{ r.slug }}/logout" style="margin-top:24px"><button class="secondary" type="submit">Log out</button></form>
+<script>
+const msg = document.getElementById("msg"), results = document.getElementById("results");
+function show(kind, text) { msg.innerHTML = text ? '<div class="' + kind + '">' + text + '</div>' : ""; }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function render(cards) {
+  results.innerHTML = cards.map(c => `
+    <div class="card" data-serial="${esc(c.serial)}">
+      <div class="result"><div><b>${esc(c.name)}</b><div class="muted">${esc(c.phone)}</div></div>
+        <div class="big">${c.stamps}/${c.goal}</div></div>
+      ${c.rewards ? '<div class="pill">' + c.rewards + ' ' + esc(c.reward_name) + ' ready</div>' : ''}
+      <div class="row" style="margin-top:12px">
+        <button onclick="act('stamp','${esc(c.serial)}')">+1 Stamp</button>
+        <button class="secondary" onclick="act('redeem','${esc(c.serial)}')" ${c.rewards ? '' : 'disabled'}>Redeem</button>
+      </div></div>`).join("");
+}
+async function search() {
+  const q = document.getElementById("q").value.trim();
+  if (!q) return;
+  const r = await fetch("/api/staff/lookup?q=" + encodeURIComponent(q));
+  if (r.status === 401) { location.reload(); return; }
+  const cards = await r.json();
+  show("", "");
+  if (!cards.length) { results.innerHTML = ""; show("err", "No customer found"); return; }
+  render(cards);
+}
+async function act(kind, serial) {
+  const r = await fetch("/api/staff/" + kind, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({serial})});
+  const d = await r.json();
+  if (d.card) render([d.card]);
+  if (d.ok) show("ok", kind === "stamp" ? (d.reward_unlocked ? "Stamp added. Reward unlocked!" : "Stamp added") : "Reward redeemed");
+  else show("err", d.error || "Something went wrong");
+}
+</script>
+{% endblock %}

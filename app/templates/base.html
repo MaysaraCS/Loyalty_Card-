@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Loyalty Card{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <style>:root { --brand: {{ (r.brand_color if r is defined and r else '#6F4E37') }}; }</style>
+</head>
+<body>
+{% block body %}<div class="wrap">{% block content %}{% endblock %}</div>{% endblock %}
+</body>
+</html>

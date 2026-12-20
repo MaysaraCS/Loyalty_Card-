@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Owner stats{% endblock %}
+{% block content %}
+<div class="hero"><h1>{{ r.name }}</h1><div>Is the program bringing people back?</div></div>
+<div class="grid2">
+  <div class="stat"><b>{{ s.members }}</b>Members</div>
+  <div class="stat"><b>{{ s.returning_pct }}%</b>Came back (2+ visits)</div>
+  <div class="stat"><b>{{ s.stamps_7d }}</b>Stamps, last 7 days</div>
+  <div class="stat"><b>{{ s.rewards_redeemed }}</b>Rewards redeemed</div>
+  <div class="stat"><b>{{ s.wallet_adds }}</b>Cards in wallet</div>
+  <div class="stat"><b>{{ s.stamps_total }}</b>Stamps in total</div>
+</div>
+<div class="card" style="margin-top:14px">
+  <h2>Stamps per day</h2>
+  {% if s.per_day %}<table>{% for d, n in s.per_day %}<tr><td>{{ d }}</td><td>{{ n }}</td></tr>{% endfor %}</table>
+  {% else %}<p class="muted">No stamps yet.</p>{% endif %}
+</div>
+{% endblock %}

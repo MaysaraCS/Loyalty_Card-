@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Your card{% endblock %}
+{% block content %}
+<div class="hero">
+  <div class="muted" style="color:#fde68a">{{ r.name }} Rewards</div>
+  <h1>Hi {{ c.name }}</h1>
+  <div class="stamps">
+    {% for i in range(c.goal) %}<div class="dot {{ 'on' if i < c.stamps }}">&#10003;</div>{% endfor %}
+  </div>
+  <div><b>{{ c.stamps }}/{{ c.goal }}</b> stamps{% if c.rewards %} &middot; <b>{{ c.rewards }}</b> {{ c.reward_name }} ready{% endif %}</div>
+</div>
+<a class="btn" href="/google/{{ c.serial }}?t={{ t }}">Add to Google Wallet{% if mode == 'mock' %} (demo){% endif %}</a>
+<p class="muted">Show this card to the cashier, or just say your phone number.</p>
+{% endblock %}
