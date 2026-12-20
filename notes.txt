@@ -1,0 +1,9 @@
+cd "D:\JOBS-2026\freelance\Loyalty Card\loyalty-poc"
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install --default-timeout=120 --retries 10 -r requirements.txt
+
+copy .env.example .env
+python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
