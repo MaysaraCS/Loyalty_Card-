@@ -1,19 +1,18 @@
 {% extends "base.html" %}
-{% block title %}Join {{ r.name }}{% endblock %}
+{% block title %}{{ t('join_title', name=rn) }}{% endblock %}
 {% block content %}
 <div class="hero">
-  <h1>{{ r.name }} Rewards</h1>
-  <div>{{ r.offer_text or ("Collect " ~ r.stamps_per_reward ~ " stamps, get: " ~ r.reward_name) }}</div>
+  <h1>{{ t('join_title', name=rn) }}</h1>
+  <div class="sub">{{ t('join_offer', goal=r.stamps_per_reward, reward=r.reward_name) }}</div>
 </div>
 {% if error %}<div class="err">{{ error }}</div>{% endif %}
-<form method="post" action="/r/{{ r.slug }}/join">
-  <label for="name">Your name</label>
+<form method="post" action="/r/{{ r.slug }}/join?lang={{ lang }}">
+  <label for="name">{{ t('your_name') }}</label>
   <input id="name" name="name" type="text" autocomplete="name" value="{{ form.get('name','') }}" required>
-  <label for="phone">Mobile number</label>
+  <label for="phone">{{ t('mobile') }}</label>
   <input id="phone" name="phone" type="tel" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel" value="{{ form.get('phone','') }}" required>
-  <label class="check"><input type="checkbox" name="consent" required>
-    <span>I agree to receive offers from {{ r.name }} on WhatsApp and my wallet card.</span></label>
-  <button type="submit">Get my card</button>
+  <label class="check"><input type="checkbox" name="consent" required><span>{{ t('consent', name=rn) }}</span></label>
+  <button type="submit">{{ t('get_card') }}</button>
 </form>
-<p class="muted" style="margin-top:14px">No app to download. Takes 30 seconds.</p>
+<p class="muted" style="margin-top:16px;text-align:center">{{ t('no_app') }}</p>
 {% endblock %}

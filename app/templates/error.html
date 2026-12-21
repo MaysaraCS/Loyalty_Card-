@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="hero"><h1>{{ t('something_wrong') }}</h1></div>
+<div class="card">
+  <p>{{ t('add_wallet') }}: ✖</p>
+  <details><summary class="muted">Details</summary><p class="muted" style="word-break:break-word">{{ detail }}</p></details>
+  <a class="btn" href="{{ back }}">←</a>
+</div>
+{% endblock %}

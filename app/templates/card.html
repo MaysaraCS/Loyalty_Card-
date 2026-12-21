@@ -1,14 +1,65 @@
 {% extends "base.html" %}
-{% block title %}Your card{% endblock %}
+{% block title %}{{ t('hi', name=c.name) }}{% endblock %}
+{% set cols = c.goal if c.goal <= 6 else ((c.goal + 1) // 2) %}
 {% block content %}
 <div class="hero">
-  <div class="muted" style="color:#fde68a">{{ r.name }} Rewards</div>
-  <h1>Hi {{ c.name }}</h1>
-  <div class="stamps">
-    {% for i in range(c.goal) %}<div class="dot {{ 'on' if i < c.stamps }}">&#10003;</div>{% endfor %}
+  <div class="sub">{{ t('join_title', name=rn) }}</div>
+  <h1>{{ t('hi', name=c.name) }}</h1>
+  <div class="stamps" id="dots" style="--cols: {{ cols }}">
+    {% for i in range(c.goal) %}<div class="dot {{ 'on' if i < c.stamps }} {{ 'last' if loop.last }}">{{ '★' if loop.last else '✓' }}</div>{% endfor %}
   </div>
-  <div><b>{{ c.stamps }}/{{ c.goal }}</b> stamps{% if c.rewards %} &middot; <b>{{ c.rewards }}</b> {{ c.reward_name }} ready{% endif %}</div>
+  <div class="big-num"><span id="bal">{{ c.stamps }}/{{ c.goal }}</span> <span class="sub" style="font-size:1rem">{{ t('stamps_word') }}</span></div>
+  <div class="sub" id="progress"></div>
+  <div class="banner" id="banner" style="display:none">{{ t('reward_banner') }}</div>
 </div>
-<a class="btn" href="/google/{{ c.serial }}?t={{ t }}">Add to Google Wallet{% if mode == 'mock' %} (demo){% endif %}</a>
-<p class="muted">Show this card to the cashier, or just say your phone number.</p>
+
+<div class="card">
+  {% if wallet_button %}
+    <a class="wallet-btn" href="/google/{{ c.serial }}?t={{ tok }}"><img src="{{ wallet_button }}" alt="{{ t('add_wallet') }}"></a>
+  {% else %}
+    <a class="btn" href="/google/{{ c.serial }}?t={{ tok }}">{{ t('add_wallet') }}{% if mode == 'mock' %}{{ t('demo_suffix') }}{% endif %}</a>
+  {% endif %}
+  <div style="text-align:center;margin-top:8px"><span class="chip" id="saved" style="{{ '' if c.saved else 'display:none' }}">✓ {{ t('saved_chip') }}</span></div>
+</div>
+
+<div class="card qrbox">
+  <img src="/card/{{ c.serial }}/qr.png?t={{ tok }}" alt="QR">
+  <p class="muted" style="margin:8px 0 0">{{ t('show_code') }}</p>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const URL_STATE = "/api/card/{{ c.serial }}/state?t={{ tok }}";
+const M = {
+  more: {{ t('more_to_go', n='{n}', reward=c.reward_name)|tojson }},
+  one: {{ t('more_to_go_one', reward=c.reward_name)|tojson }},
+  ready: {{ t('rewards_ready', n='{n}', reward=c.reward_name)|tojson }}
+};
+let last = {stamps: {{ c.stamps }}, rewards: {{ c.rewards }}};
+function paint(s, animate) {
+  document.getElementById("bal").textContent = s.stamps + "/" + s.goal;
+  document.querySelectorAll("#dots .dot").forEach(function (d, i) {
+    const was = d.classList.contains("on"), now = i < s.stamps;
+    d.classList.toggle("on", now);
+    if (animate && now && !was) { d.classList.remove("pop"); void d.offsetWidth; d.classList.add("pop"); }
+  });
+  const left = s.goal - s.stamps;
+  document.getElementById("progress").textContent = s.rewards ? M.ready.replace("{n}", s.rewards) : (left === 1 ? M.one : M.more.replace("{n}", left));
+  document.getElementById("banner").style.display = s.rewards ? "block" : "none";
+  document.getElementById("saved").style.display = s.saved ? "inline-block" : "none";
+}
+paint({stamps: {{ c.stamps }}, goal: {{ c.goal }}, rewards: {{ c.rewards }}, saved: {{ 'true' if c.saved else 'false' }}}, false);
+if (last.rewards > 0) setTimeout(function () { confetti(60); }, 400);
+async function tick() {
+  try {
+    const s = await (await fetch(URL_STATE)).json();
+    const changed = s.stamps !== last.stamps || s.rewards !== last.rewards;
+    paint(s, true);
+    if (changed && navigator.vibrate) navigator.vibrate(120);
+    if (s.rewards > last.rewards) confetti();
+    last = {stamps: s.stamps, rewards: s.rewards};
+  } catch (e) {}
+}
+setInterval(tick, 3000);
+</script>
 {% endblock %}

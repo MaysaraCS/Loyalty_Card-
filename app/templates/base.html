@@ -1,13 +1,18 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ lang }}" dir="{{ dir }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Loyalty Card{% endblock %}</title>
   <link rel="stylesheet" href="/static/style.css">
-  <style>:root { --brand: {{ (r.brand_color if r is defined and r else '#6F4E37') }}; }</style>
+  <style>:root { --brand: {{ r.brand_color if (r is defined and r and r.brand_color) else '#6F4E37' }}; }</style>
 </head>
 <body>
-{% block body %}<div class="wrap">{% block content %}{% endblock %}</div>{% endblock %}
+{% block body %}
+<div class="topbar"><a class="lang" href="{{ lang_url }}">{{ t('lang_label') }}</a></div>
+<div class="wrap">{% block content %}{% endblock %}</div>
+{% endblock %}
+<script src="/static/confetti.js"></script>
+{% block scripts %}{% endblock %}
 </body>
 </html>

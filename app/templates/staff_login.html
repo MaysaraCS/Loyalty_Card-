@@ -1,13 +1,13 @@
 {% extends "base.html" %}
-{% block title %}Staff login{% endblock %}
+{% block title %}{{ t('staff_login') }}{% endblock %}
 {% block content %}
-<div class="hero"><h1>{{ r.name }}</h1><div>{{ 'Owner' if owner else 'Staff' }} login</div></div>
+<div class="hero"><h1>{{ rn }}</h1><div class="sub">{{ t('owner_login') if owner else t('staff_login') }}</div></div>
 {% if error %}<div class="err">{{ error }}</div>{% endif %}
-<form method="post" action="/staff/{{ r.slug }}/login">
+<form method="post" action="/staff/{{ r.slug }}/login?lang={{ lang }}">
   {% if owner %}<input type="hidden" name="next" value="owner">{% endif %}
-  <label for="pin">PIN</label>
-  <input id="pin" name="pin" type="password" inputmode="numeric" autocomplete="off" required>
-  <div style="height:14px"></div>
-  <button type="submit">Log in</button>
+  <label for="pin">{{ t('pin') }}</label>
+  <input id="pin" name="pin" type="password" inputmode="numeric" autocomplete="off" required autofocus>
+  <div style="height:16px"></div>
+  <button type="submit">{{ t('login') }}</button>
 </form>
 {% endblock %}

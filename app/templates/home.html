@@ -1,15 +1,16 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="hero"><h1>Loyalty Card POC</h1><div>Wallet mode: <b>{{ mode }}</b></div></div>
-{% for r in restaurants %}
+<div class="hero"><h1>Loyalty Card POC</h1><div class="sub">Wallet mode: <b>{{ mode }}</b></div></div>
+{% for cafe in restaurants %}
 <div class="card">
-  <h2>{{ r.name }}</h2>
+  <h2>{{ cafe.name }}</h2>
   <p class="muted">Customer: scan the QR or open the join page.</p>
-  <img src="/r/{{ r.slug }}/qr.png" alt="QR" width="160" height="160">
-  <div style="height:10px"></div>
-  <a class="btn" href="/r/{{ r.slug }}">Customer: join page</a><div style="height:8px"></div>
-  <a class="btn secondary" href="/staff/{{ r.slug }}">Staff page (PIN 1234)</a><div style="height:8px"></div>
-  <a class="btn secondary" href="/owner/{{ r.slug }}">Owner stats (PIN 9999)</a>
+  <div class="qrbox"><img src="/r/{{ cafe.slug }}/qr.png" alt="QR"></div>
+  <div style="height:12px"></div>
+  <a class="btn" href="/r/{{ cafe.slug }}">Customer: join page</a><div style="height:8px"></div>
+  <a class="btn secondary" href="/staff/{{ cafe.slug }}">Staff page (PIN 1234)</a><div style="height:8px"></div>
+  <a class="btn secondary" href="/owner/{{ cafe.slug }}">Owner stats (PIN 9999)</a><div style="height:8px"></div>
+  <a class="btn secondary" href="/r/{{ cafe.slug }}/poster">Printable table poster</a>
 </div>
 {% endfor %}
 {% endblock %}

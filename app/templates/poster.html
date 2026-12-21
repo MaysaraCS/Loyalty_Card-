@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Poster{% endblock %}
+{% block content %}
+<div class="poster">
+  <div class="head"><h1>{{ r.name }}</h1>{% if r.name_ar %}<h1>{{ r.name_ar }}</h1>{% endif %}</div>
+  <div class="qr"><img src="/r/{{ r.slug }}/qr.png" alt="QR"></div>
+  <div class="lines">
+    <div class="big">Scan to join our rewards</div>
+    <div class="big" dir="rtl">امسح الكود وانضم لمكافآتنا</div>
+    <p class="muted">Collect {{ r.stamps_per_reward }} stamps. Get {{ r.reward_name }}.</p>
+    <p class="muted" dir="rtl">اجمع {{ r.stamps_per_reward }} أختام واحصل على {{ r.reward_name }}.</p>
+    <p class="muted">No app to download &middot; بدون تحميل أي تطبيق</p>
+  </div>
+</div>
+<div class="noprint" style="max-width:560px;margin:0 auto"><button onclick="window.print()">Print / طباعة</button></div>
+{% endblock %}

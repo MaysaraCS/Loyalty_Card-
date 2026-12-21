@@ -1,18 +1,19 @@
 {% extends "base.html" %}
-{% block title %}Owner stats{% endblock %}
+{% block title %}{{ t('owner_title') }}{% endblock %}
 {% block content %}
-<div class="hero"><h1>{{ r.name }}</h1><div>Is the program bringing people back?</div></div>
+<div class="hero"><h1>{{ rn }}</h1><div class="sub">{{ t('owner_title') }}</div></div>
 <div class="grid2">
-  <div class="stat"><b>{{ s.members }}</b>Members</div>
-  <div class="stat"><b>{{ s.returning_pct }}%</b>Came back (2+ visits)</div>
-  <div class="stat"><b>{{ s.stamps_7d }}</b>Stamps, last 7 days</div>
-  <div class="stat"><b>{{ s.rewards_redeemed }}</b>Rewards redeemed</div>
-  <div class="stat"><b>{{ s.wallet_adds }}</b>Cards in wallet</div>
-  <div class="stat"><b>{{ s.stamps_total }}</b>Stamps in total</div>
+  <div class="stat"><b>{{ s.members }}</b>{{ t('st_members') }}</div>
+  <div class="stat"><b>{{ s.returning_pct }}%</b>{{ t('st_returning') }}</div>
+  <div class="stat"><b>{{ s.stamps_7d }}</b>{{ t('st_stamps7') }}</div>
+  <div class="stat"><b>{{ s.rewards_redeemed }}</b>{{ t('st_redeemed') }}</div>
+  <div class="stat"><b>{{ s.wallet_saved }}</b>{{ t('st_wallet') }}<br><small>{{ t('st_tapped', n=s.wallet_tapped) }}</small></div>
+  <div class="stat"><b>{{ s.stamps_total }}</b>{{ t('st_total') }}</div>
 </div>
 <div class="card" style="margin-top:14px">
-  <h2>Stamps per day</h2>
-  {% if s.per_day %}<table>{% for d, n in s.per_day %}<tr><td>{{ d }}</td><td>{{ n }}</td></tr>{% endfor %}</table>
-  {% else %}<p class="muted">No stamps yet.</p>{% endif %}
+  <h2>{{ t('st_perday') }}</h2>
+  {% if s.per_day %}<table>{% for d, n in s.per_day %}<tr><td dir="ltr">{{ d }}</td><td>{{ n }}</td></tr>{% endfor %}</table>
+  {% else %}<p class="muted">{{ t('st_none') }}</p>{% endif %}
 </div>
+<form method="post" action="/staff/{{ r.slug }}/logout"><button class="secondary" type="submit">{{ t('logout') }}</button></form>
 {% endblock %}
