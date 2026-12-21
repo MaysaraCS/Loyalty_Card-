@@ -25,6 +25,9 @@ class Restaurant(Base):
     offer_text = Column(String, default="")
     # Rule: minimum hours between two stamps on the same card (0 = off). Decision 11, open.
     min_hours_between_stamps = Column(Float, default=0.0)
+    name_ar = Column(String, default="")          # Arabic display name (optional)
+    latitude = Column(Float, nullable=True)        # for Google's nearby notification
+    longitude = Column(Float, nullable=True)
 
 
 class StaffUser(Base):
@@ -59,6 +62,7 @@ class Card(Base):
     created_at = Column(DateTime, default=now)
     updated_at = Column(DateTime, default=now)
     last_stamp_at = Column(DateTime, nullable=True)
+    wallet_saved_at = Column(DateTime, nullable=True)  # confirmed save (Google callback) or mock page
     customer = relationship("Customer")
     restaurant = relationship("Restaurant")
 
@@ -70,4 +74,13 @@ class Visit(Base):
     restaurant_id = Column(Integer, ForeignKey("restaurants.id"), nullable=False)
     kind = Column(String, nullable=False)  # stamp | redeem
     staff_id = Column(Integer, ForeignKey("staff.id"), nullable=True)
+    at = Column(DateTime, default=now)
+
+
+class WalletEvent(Base):
+    """Save / delete events reported by Google (or by the demo wallet)."""
+    __tablename__ = "wallet_events"
+    id = Column(Integer, primary_key=True)
+    card_serial = Column(String, ForeignKey("cards.serial"), nullable=False)
+    event = Column(String, nullable=False)  # save | del
     at = Column(DateTime, default=now)

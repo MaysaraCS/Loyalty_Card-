@@ -21,8 +21,17 @@ class Settings:
     WALLET_MODE = os.environ.get("WALLET_MODE", "mock")  # mock | google
     GOOGLE_ISSUER_ID = os.environ.get("GOOGLE_ISSUER_ID", "")
     GOOGLE_SERVICE_ACCOUNT_FILE = os.environ.get("GOOGLE_SERVICE_ACCOUNT_FILE", "./service-account.json")
-    GOOGLE_LOGO_URL = os.environ.get("GOOGLE_LOGO_URL", "https://example.com/logo.png")
     SEED_DEMO = os.environ.get("SEED_DEMO", "1") == "1"
+    # Optional: demo cafe coordinates (turns on Google's nearby notification)
+    DEMO_LATITUDE = os.environ.get("DEMO_LATITUDE", "")
+    DEMO_LONGITUDE = os.environ.get("DEMO_LONGITUDE", "")
+    # Secret part of the Google save/delete callback URL (derived from SECRET_KEY if not set)
+    WALLET_CALLBACK_SECRET = os.environ.get("WALLET_CALLBACK_SECRET", "")
+
+    @property
+    def callback_secret(self) -> str:
+        import hashlib
+        return self.WALLET_CALLBACK_SECRET or hashlib.sha256((self.SECRET_KEY + ":wallet-callback").encode()).hexdigest()[:24]
 
 
 settings = Settings()

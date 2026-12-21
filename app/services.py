@@ -5,13 +5,18 @@ from datetime import timedelta
 
 from sqlalchemy.orm import Session
 
-from app.models import Card, Customer, Restaurant, StaffUser, Visit, now
+from app.models import Card, Customer, Restaurant, StaffUser, Visit, WalletEvent, now
 
 _PHONE_RE = re.compile(r"^\+201[0125]\d{8}$")
 
 
 class RuleError(Exception):
-    """A business rule stopped the action. The message is safe to show to staff."""
+    """A business rule stopped the action. `code` + `params` are translated by the route."""
+
+    def __init__(self, code: str, **params):
+        from app.i18n import t
+        super().__init__(t(code, "en", **params))
+        self.code, self.params = code, params
 
 
 def normalize_phone(raw: str) -> str:
@@ -26,9 +31,9 @@ def normalize_phone(raw: str) -> str:
     elif digits.startswith("1") and len(digits) == 10:
         phone = "+20" + digits
     else:
-        raise ValueError("Please enter a valid Egyptian mobile number")
+        raise ValueError("invalid_phone")
     if not _PHONE_RE.match(phone):
-        raise ValueError("Please enter a valid Egyptian mobile number")
+        raise ValueError("invalid_phone")
     return phone
 
 
@@ -38,10 +43,10 @@ def hash_pin(pin: str) -> str:
 
 def create_or_get_card(db: Session, restaurant: Restaurant, name: str, phone_raw: str, consent: bool) -> Card:
     if not consent:
-        raise ValueError("Consent is required to join")
+        raise ValueError("consent_required")
     name = (name or "").strip()
     if not name:
-        raise ValueError("Please enter your name")
+        raise ValueError("name_required")
     phone = normalize_phone(phone_raw)
     customer = db.query(Customer).filter_by(restaurant_id=restaurant.id, phone=phone).first()
     if customer:
@@ -89,7 +94,7 @@ def add_stamp(db: Session, card: Card, staff: StaffUser) -> dict:
         next_ok = card.last_stamp_at + timedelta(hours=r.min_hours_between_stamps)
         if now() < next_ok:
             mins = int((next_ok - now()).total_seconds() // 60) + 1
-            raise RuleError(f"Too soon: this card was stamped recently. Try again in about {mins} min.")
+            raise RuleError("too_soon", mins=mins)
     card.stamps += 1
     unlocked = False
     if card.stamps >= r.stamps_per_reward:
@@ -105,7 +110,7 @@ def add_stamp(db: Session, card: Card, staff: StaffUser) -> dict:
 
 def redeem(db: Session, card: Card, staff: StaffUser) -> None:
     if card.rewards < 1:
-        raise RuleError("No reward available on this card yet.")
+        raise RuleError("no_reward")
     card.rewards -= 1
     card.updated_at = now()
     db.add(Visit(card_serial=card.serial, restaurant_id=card.restaurant_id, kind="redeem", staff_id=staff.id))
@@ -122,6 +127,7 @@ def card_state(card: Card) -> dict:
         "goal": r.stamps_per_reward,
         "rewards": card.rewards,
         "reward_name": r.reward_name,
+        "saved": card.wallet_saved_at is not None,
     }
 
 
@@ -140,7 +146,8 @@ def stats(db: Session, restaurant: Restaurant) -> dict:
             per_day[v.at.date().isoformat()] = per_day.get(v.at.date().isoformat(), 0) + 1
     return {
         "members": len(cards),
-        "wallet_adds": sum(1 for c in cards if c.wallet_type),
+        "wallet_saved": sum(1 for c in cards if c.wallet_saved_at),
+        "wallet_tapped": sum(1 for c in cards if c.wallet_type),
         "stamps_total": sum(1 for v in visits if v.kind == "stamp"),
         "stamps_7d": sum(per_day.values()),
         "rewards_redeemed": sum(1 for v in visits if v.kind == "redeem"),
@@ -148,3 +155,17 @@ def stats(db: Session, restaurant: Restaurant) -> dict:
         "returning_pct": round(100 * returning / len(cards)) if cards else 0,
         "per_day": sorted(per_day.items()),
     }
+
+
+def record_wallet_event(db: Session, object_id: str, event: str) -> bool:
+    """Google tells us a card was saved ("save") or removed ("del"). object_id = issuerId.serial"""
+    if event not in ("save", "del") or "." not in object_id:
+        return False
+    serial = object_id.split(".", 1)[1]
+    card = db.query(Card).filter_by(serial=serial).first()
+    if not card:
+        return False
+    card.wallet_saved_at = now() if event == "save" else None
+    db.add(WalletEvent(card_serial=serial, event=event))
+    db.commit()
+    return True
