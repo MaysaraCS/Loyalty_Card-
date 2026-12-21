@@ -9,10 +9,12 @@ services:
       SECRET_KEY: ${SECRET_KEY:-change-me-in-real-life}
       WALLET_MODE: ${WALLET_MODE:-mock}
       GOOGLE_ISSUER_ID: ${GOOGLE_ISSUER_ID:-}
-      GOOGLE_LOGO_URL: ${GOOGLE_LOGO_URL:-https://example.com/logo.png}
       GOOGLE_SERVICE_ACCOUNT_FILE: /srv/secrets/service-account.json
       DATABASE_URL: sqlite:////data/poc.db
       SEED_DEMO: "1"
+      DEMO_LATITUDE: ${DEMO_LATITUDE:-}
+      DEMO_LONGITUDE: ${DEMO_LONGITUDE:-}
+      WALLET_CALLBACK_SECRET: ${WALLET_CALLBACK_SECRET:-}
     volumes:
       - loyalty-data:/data            # keeps the database between restarts
       - ./secrets:/srv/secrets:ro     # put service-account.json here for real Google Wallet

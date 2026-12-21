@@ -67,8 +67,7 @@ Reset everything with `docker compose down -v`.
 2. Enter a name and an Egyptian mobile number (for example `01012345678`), tick consent, tap **Get my card**.
 3. Tap **Add to Google Wallet (demo)**. A wallet-style card opens.
 4. On a laptop open the cashier page, search the phone number, tap **+1 Stamp**. The phone card updates in about 2 s.
-5. The demo cafe rewards at **10 stamps**. After the 10th stamp the reward unlocks and **Redeem** becomes active.
-   (Tip: set `stamps_per_reward=3` in `app/seed.py` and delete the database to test faster.)
+5. The demo cafe rewards at **6 stamps**. After the 6th stamp the reward unlocks (confetti) and **Redeem** becomes active.
 6. Open the owner page for the stats.
 
 ## Automated tests
@@ -77,45 +76,54 @@ Reset everything with `docker compose down -v`.
 python -m pytest
 ```
 
-14 tests: join and phone formats, consent, token check, staff login, stamp to reward to redeem, the stamp-limit rule,
-owner access, and the Google Wallet payloads and signed save link.
+38 tests: join and phone formats, Arabic/English, generated images, stamp to reward to redeem, stamp-limit rule, owner access,
+wallet save/delete callback, reward notification, database migration, Google payloads, signed save link, and the setup-check tool
+(Google is simulated in tests).
 
 ## Demo wallet vs real Google Wallet
 
-`WALLET_MODE=mock` (default) imitates the wallet with our own page. `WALLET_MODE=google` uses the real adapter in
-`app/wallet/google.py`. **The real adapter is not yet tested against Google's servers.**
+`WALLET_MODE=mock` (default) imitates the wallet with our own page (same banner and stamp picture the real card shows).
+`WALLET_MODE=google` uses the real adapter in `app/wallet/google.py`.
 
-To switch it on:
+**Step-by-step setup (accounts, tunnel, testing): [`docs/GOOGLE_WALLET_SETUP.md`](docs/GOOGLE_WALLET_SETUP.md).**
+Then run the check tool, which tells you in plain language what is missing:
 
-1. Google Pay & Wallet Console: create an **Issuer account**, copy the **Issuer ID**.
-2. Google Cloud: enable the **Google Wallet API**, create a **service account**, download its JSON key.
-3. Wallet Console > Users > invite the service account email with the **Developer** access level.
-4. New issuers start in demo mode: only Admin/Developer/test accounts can save cards, and cards are marked test-only.
-   Add the Google account used on the test phone as a test account.
-5. Save the key as `service-account.json` (local run: project root; Docker: the `secrets/` folder). **Never commit it.**
-6. In `.env`: `WALLET_MODE=google`, `GOOGLE_ISSUER_ID=...`, `GOOGLE_LOGO_URL=<public https PNG>`, and set
-   `GOOGLE_SERVICE_ACCOUNT_FILE` for local runs (Docker sets it for you).
-7. Restart, join from an Android phone, tap **Add to Google Wallet**.
+```bash
+python -m app.tools.google_check
+```
 
-Publishing to real customers needs a Business Profile and a publishing-access request (see the proposal / Jira).
+> The real Google adapter has been tested with simulated Google responses, but not yet against Google's live servers.
+
+## What the demo includes
+
+- Customer pages in **Arabic and English** (toggle on every page, remembered), right-to-left layout for Arabic
+- Join, card page with live stamp animation, reward celebration (confetti), card QR for the cashier
+- Cashier page with **camera QR scanner** (needs https or localhost), PIN login, +1 Stamp, Redeem
+- Owner stats page, including real "cards saved in wallet" (via Google's save/delete callback)
+- Printable table poster: `/r/demo-cafe/poster`
+- Generated wallet images: logo, banner and a **stamp-progress strip** that changes with every stamp
+- Optional nearby notification (set `DEMO_LATITUDE` / `DEMO_LONGITUDE`), reward notification to the phone
 
 ## Project structure
 
 ```
 app/
-  main.py          routes: customer (/r, /card, /google), staff (/staff, /api/staff), owner (/owner)
+  main.py          routes: customer (/r, /card, /google), staff (/staff, /api/staff), owner (/owner), images, callback
   services.py      business rules: phone check, stamp, redeem, stats (no wallet calls here)
+  i18n.py          Arabic + English strings
+  assets.py        generated logo, banner and stamp strip (Pillow)
+  tools/           google_check.py (setup check)
   models.py        Restaurant, StaffUser, Customer, Card, Visit (every row belongs to a restaurant)
   wallet/          WalletProvider interface + mock.py (demo) + google.py (real)
-  templates/       pages            static/  CSS
+  templates/       pages            static/  CSS, confetti, QR scanner, wallet-buttons/
 tests/             pytest suite
-docs/              proposal PDF
+docs/              proposal PDF + GOOGLE_WALLET_SETUP.md
 ```
 
 ## Not in the POC (on purpose)
 
-Apple Wallet, WhatsApp OTP/offers/campaigns, CO-BITE auto-stamp, billing, multi-branch management, Arabic UI,
-login rate limiting, staff QR scanner. These wait for the team decisions listed in the proposal.
+Apple Wallet, WhatsApp OTP/offers/campaigns, CO-BITE auto-stamp, billing, multi-branch management,
+login rate limiting, verification of Google callback signatures. These wait for the team decisions listed in the proposal.
 
 ## Before a real cafe uses it
 

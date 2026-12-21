@@ -9,6 +9,8 @@ FastAPI, SQLAlchemy 2 (SQLite for POC, PostgreSQL later), Jinja2 pages, pytest.
 ## Layout
 - app/services.py  business rules (phone normalization, stamp, redeem, stats). No wallet calls here.
 - app/wallet/      WalletProvider interface: mock.py (demo), google.py (real). Apple comes later.
+- app/i18n.py      all UI strings (en + ar). New text goes here, never hardcoded in templates.
+- app/assets.py    generated wallet images. app/tools/google_check.py checks the Google setup.
 - app/main.py      routes: customer (/r, /card, /google), staff (/staff, /api/staff), owner (/owner)
 - tests/           run with `python -m pytest`
 
