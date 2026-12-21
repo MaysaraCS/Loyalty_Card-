@@ -62,9 +62,11 @@ def test_stamp_to_reward_and_redeem(client, staff):
     # cannot redeem with no reward
     r = staff.post("/api/staff/redeem", json={"serial": serial})
     assert r.status_code == 409
-    for i in range(10):
+    goal = found[0]["goal"]
+    for i in range(goal):
         r = staff.post("/api/staff/stamp", json={"serial": serial}).json()
         assert r["ok"]
+        assert r["reward_unlocked"] is (i == goal - 1)
     assert r["reward_unlocked"] is True
     assert r["card"]["stamps"] == 0 and r["card"]["rewards"] == 1
     # customer view (what the wallet polls) matches
